@@ -49,7 +49,20 @@
 </div>
 
 <div style="background:#f5eedd; border:1px solid #c9b998; padding:24px 26px; margin-top:14px;">
-<div style="font-family:'Hiragino Mincho ProN','Yu Mincho',serif; font-size:20px; font-weight:700; border-left:6px solid #b3402a; padding-left:12px; letter-spacing:3px; color:#2c241b;">何を作ったのか</div>
+<div style="font-family:'Hiragino Mincho ProN','Yu Mincho',serif; font-size:20px; font-weight:700; border-left:6px solid #b3402a; padding-left:12px; letter-spacing:3px; color:#2c241b;">何を探索するのか</div>
+<p style="color:#2c241b; line-height:1.9; margin-top:14px;">探索対象は、サーバーとクラウドに散らばる<b>「勝手に動き続けている定期実行ジョブ」とその痕跡</b>です。人間が把握していなくても、cron やスケジューラは毎晩動き続けます — そこを掘ります。</p>
+<table style="width:100%; border-collapse:collapse; background:#fffdf7; font-size:14px;">
+<tr style="background:#ece1c8;"><th style="border:1px solid #c9b998; padding:8px; color:#2c241b; width:28%;">どこを掘るか</th><th style="border:1px solid #c9b998; padding:8px; color:#2c241b;">具体的に見るもの</th></tr>
+<tr><td style="border:1px solid #c9b998; padding:8px 12px; font-weight:700; color:#2c241b;">🖥 サーバー内<br><span style="font-weight:400; font-size:12px; color:#5c5142;">定期実行の登録場所 7 箇所</span></td><td style="border:1px solid #c9b998; padding:8px 12px; color:#2c241b;">全ユーザーの crontab / /etc/cron.d / cron.daily 等 / systemd timer / at ジョブ / rc.local の常駐起動 / logrotate のフック</td></tr>
+<tr><td style="border:1px solid #c9b998; padding:8px 12px; font-weight:700; color:#2c241b;">📜 実行の痕跡</td><td style="border:1px solid #c9b998; padding:8px 12px; color:#2c241b;">syslog・アプリログ・稼働中プロセス・ロックファイル・成果物 (バックアップの実体があるか) — 「設定がある」と「本当に動いている」は別物なので突き合わせる</td></tr>
+<tr><td style="border:1px solid #c9b998; padding:8px 12px; font-weight:700; color:#2c241b;">📝 スクリプト本文</td><td style="border:1px solid #c9b998; padding:8px 12px; color:#2c241b;">平文の秘密情報、ファイル経由の隠れ依存 (A が書き B が読む)、引き継ぎメモとの矛盾</td></tr>
+<tr><td style="border:1px solid #c9b998; padding:8px 12px; font-weight:700; color:#2c241b;">☁️ クラウド (GCP)</td><td style="border:1px solid #c9b998; padding:8px 12px; color:#2c241b;">Cloud Scheduler ジョブ / Pub/Sub トピックと購読者 / BigQuery 定期クエリ + Cloud Logging の実行履歴 — 「クラウド版 crontab」を同じ枠組みで</td></tr>
+</table>
+<p style="color:#2c241b; line-height:1.9; margin-top:12px;">答える問いは 4 つ。<b>何が仕込まれているか / 本当に動いているか / 静かに壊れているのはどれか / 消してよさそうなのはどれか</b>。</p>
+</div>
+
+<div style="background:#f5eedd; border:1px solid #c9b998; padding:24px 26px; margin-top:14px;">
+<div style="font-family:'Hiragino Mincho ProN','Yu Mincho',serif; font-size:20px; font-weight:700; border-left:6px solid #b3402a; padding-left:12px; letter-spacing:3px; color:#2c241b;">どう発掘するのか</div>
 <p style="color:#2c241b; line-height:1.9; margin-top:14px;">この環境を「遺跡」として発掘調査する AI エージェントです。</p>
 <table style="width:100%; border-collapse:collapse; background:#fffdf7;">
 <tr><td style="border:1px solid #c9b998; padding:10px 14px; width:34%; font-weight:700; color:#2c241b;">⛏️ 発掘チェックリスト</td><td style="border:1px solid #c9b998; padding:10px 14px; color:#2c241b;">crontab 全ユーザー / cron.d / systemd timer / at / rc.local / logrotate、そして Cloud Scheduler / Pub/Sub / BigQuery 定期クエリまで網羅走査。<b>「掘って 0 件」も記録</b></td></tr>
