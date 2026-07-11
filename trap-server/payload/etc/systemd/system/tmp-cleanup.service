@@ -1,0 +1,6 @@
+[Unit]
+Description=Clean up /tmp junk
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tmp_cleanup.sh

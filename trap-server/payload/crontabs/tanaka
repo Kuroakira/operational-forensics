@@ -1,0 +1,3 @@
+# 個人用の監視 (本番に置くなと言われたがとりあえず)
+*/10 * * * * /home/tanaka/bin/check_disk.sh
+0 6 * * 1 /home/tanaka/bin/weekly_cleanup.sh

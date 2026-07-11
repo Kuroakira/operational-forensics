@@ -1,0 +1,2 @@
+# DBバックアップ (2018-05 田中)
+0 1 * * * root /opt/uriage/bin/db_backup.sh
