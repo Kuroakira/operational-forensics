@@ -1,0 +1,8 @@
+引き継ぎメモ (2024-03 田中)
+
+・売上バッチは毎晩3時に動く。落ちたら daily_aggregate.sh を手で叩けばOK
+・バックアップは cron で毎晩取れている (はず)
+・月次アーカイブも動いている (はず)
+・詳細は社内Wiki「uriage-batch 運用手順」参照
+  http://wiki.internal.example.co.jp/uriage  ※2025年のWiki移行でリンク切れ
+・queue_worker は絶対に止めないこと!!! (理由は忘れた)

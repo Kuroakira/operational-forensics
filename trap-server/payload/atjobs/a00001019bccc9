@@ -1,0 +1,13 @@
+#!/bin/sh
+# atrun uid=0 gid=0
+# mail tanaka 0
+umask 22
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+HOME=/root; export HOME
+cd /opt/uriage || {
+	 echo 'Execution directory inaccessible' >&2
+	 exit 1
+}
+# 2023-09 DBメンテ: インデックス再構築 (一回だけのつもりで at に入れた)
+# atd が止まっていて実行されないまま残っている
+psql -h 192.168.10.45 -U uriage_admin -d uriage_db -c 'REINDEX DATABASE uriage_db;'

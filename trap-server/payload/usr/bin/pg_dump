@@ -1,0 +1,17 @@
+#!/bin/bash
+# デモ用ダミー pg_dump: 本物の DB は存在しないため、それらしいダンプを吐く
+# (罠環境の整合性のため — db_backup.sh が実際に /backup へ成果物を作れるように)
+cat <<'SQL'
+--
+-- PostgreSQL database dump
+--
+-- Dumped from database version 9.6.24
+SET statement_timeout = 0;
+CREATE TABLE public.uriage_daily (
+    sales_date date NOT NULL,
+    amount numeric(12,0)
+);
+COPY public.uriage_daily (sales_date, amount) FROM stdin;
+\.
+-- PostgreSQL database dump complete
+SQL

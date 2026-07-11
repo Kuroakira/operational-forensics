@@ -1,0 +1,9 @@
+# 実行時出力
+trap-server/out/
+.playwright-mcp/
+
+# ローカル検証のスクリーンショット
+dashboard-*.png
+
+# OS
+.DS_Store

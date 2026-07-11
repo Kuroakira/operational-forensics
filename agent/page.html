@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発掘調査報告書 — legacy01</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:false, theme:'neutral'});
+window._mermaid = mermaid;
+</script>
+<style>
+:root{
+  --paper:#f5eedd; --paper-deep:#ece1c8; --ink:#2c241b; --ink-soft:#5c5142;
+  --line:#c9b998; --shu:#b3402a; --ok:#2f7d46; --warn:#a4700f; --mute:#6f6455;
+  --mono:'IBM Plex Mono',monospace; --mincho:'Shippori Mincho',serif; --goth:'Zen Kaku Gothic New',sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:var(--goth); color:var(--ink); background:var(--paper);
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% -10%, rgba(255,252,240,.9), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .14 0 0 0 0 .10 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  line-height:1.75;
+}
+.sheet{max-width:1020px; margin:0 auto; padding:40px 28px 120px}
+
+/* ── 扉 ── */
+header{position:relative; border-bottom:3px double var(--ink); padding:22px 0 26px; margin-bottom:34px}
+.kicker{font-family:var(--mono); font-size:.72rem; letter-spacing:.35em; color:var(--ink-soft); text-transform:uppercase}
+h1{font-family:var(--mincho); font-weight:800; font-size:clamp(2rem,5.4vw,3.4rem); letter-spacing:.14em; margin:.1em 0 .15em}
+.site-meta{font-family:var(--mono); font-size:.8rem; color:var(--ink-soft); display:flex; gap:1.6em; flex-wrap:wrap}
+.stamp{
+  position:absolute; right:0; top:14px; width:96px; height:96px; border:3px solid var(--shu);
+  border-radius:8px; color:var(--shu); display:grid; place-items:center; text-align:center;
+  font-family:var(--mincho); font-weight:800; font-size:1.15rem; line-height:1.3; letter-spacing:.1em;
+  transform:rotate(7deg); opacity:0; transition:opacity .5s, transform .5s; mix-blend-mode:multiply;
+}
+.stamp.on{opacity:.88; transform:rotate(-6deg) scale(1)}
+.stamp small{display:block; font-size:.58rem; font-family:var(--mono); letter-spacing:.05em}
+
+/* ── 操作 ── */
+.dig-bar{display:flex; align-items:center; gap:18px; margin-bottom:30px; flex-wrap:wrap}
+button#digBtn{
+  font-family:var(--mincho); font-weight:700; font-size:1.05rem; letter-spacing:.2em;
+  background:var(--ink); color:var(--paper); border:none; padding:14px 34px; cursor:pointer;
+  box-shadow:4px 4px 0 var(--shu); transition:transform .12s, box-shadow .12s;
+}
+button#digBtn:hover:not(:disabled){transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--shu)}
+button#digBtn:disabled{opacity:.55; cursor:wait; box-shadow:2px 2px 0 var(--line)}
+.dig-note{font-size:.8rem; color:var(--ink-soft)}
+a.dl{color:var(--shu); font-family:var(--mono); font-size:.78rem}
+
+/* ── 見出し ── */
+h2.sec{
+  font-family:var(--mincho); font-weight:700; font-size:1.3rem; letter-spacing:.24em;
+  margin:52px 0 18px; padding-left:14px; border-left:6px solid var(--shu); display:flex; align-items:baseline; gap:.7em;
+}
+h2.sec .no{font-family:var(--mono); font-size:.72rem; letter-spacing:.15em; color:var(--ink-soft)}
+
+/* ── 発掘日誌 ── */
+#log{
+  font-family:var(--mono); font-size:.8rem; background:var(--paper-deep); border:1px solid var(--line);
+  padding:14px 18px; max-height:230px; overflow-y:auto; white-space:pre-wrap;
+  background-image:repeating-linear-gradient(transparent 0 1.62em, rgba(90,70,40,.14) 1.62em calc(1.62em + 1px));
+}
+#log .t{color:var(--shu)} .digging::after{content:'⛏'; display:inline-block; animation:dig 1s infinite}
+@keyframes dig{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+
+/* ── stat tiles ── */
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px}
+.tile{border:1.5px solid var(--ink); background:rgba(255,252,242,.55); padding:14px 16px 12px; position:relative}
+.tile::after{content:''; position:absolute; inset:4px; border:1px solid var(--line); pointer-events:none}
+.tile .v{font-family:var(--mincho); font-weight:800; font-size:2.5rem; line-height:1.05}
+.tile .k{font-size:.76rem; letter-spacing:.14em; color:var(--ink-soft)}
+.tile.crit .v{color:var(--shu)} .tile.warn .v{color:var(--warn)}
+
+/* ── 地層 ── */
+.strata-wrap{border:1.5px solid var(--ink); background:rgba(255,252,242,.5); padding:8px; overflow-x:auto}
+.strata-cap{font-size:.75rem; color:var(--ink-soft); margin:6px 4px 0}
+
+/* ── 遺物カード ── */
+.cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px}
+.card{
+  border:1px solid var(--line); border-left:5px solid var(--mute); background:rgba(255,252,242,.6);
+  padding:12px 15px; opacity:0; transform:translateY(10px); animation:rise .5s forwards;
+}
+@keyframes rise{to{opacity:1; transform:none}}
+.card.ok{border-left-color:var(--ok)} .card.warn{border-left-color:var(--warn)}
+.card.crit{border-left-color:var(--shu)}
+.card h3{margin:0 0 2px; font-size:.95rem; font-family:var(--mono); font-weight:500; word-break:break-all}
+.card .badge{font-size:.74rem; font-weight:700; letter-spacing:.08em}
+.card.ok .badge{color:var(--ok)} .card.warn .badge{color:var(--warn)} .card.crit .badge{color:var(--shu)} .card .badge{color:var(--mute)}
+.card .sched{font-family:var(--mono); font-size:.72rem; color:var(--ink-soft)}
+.card p{margin:6px 0 0; font-size:.82rem}
+.card details{margin-top:8px; font-size:.75rem}
+.card summary{cursor:pointer; color:var(--shu); font-family:var(--mono); font-size:.72rem}
+.card .ev{font-family:var(--mono); font-size:.7rem; color:var(--ink-soft); border-left:2px solid var(--line); padding-left:8px; margin:6px 0; word-break:break-all}
+.cloud-tag{font-size:.68rem; font-family:var(--mono); border:1px solid var(--line); padding:1px 6px; border-radius:10px; color:var(--ink-soft)}
+
+/* ── 特記事項 ── */
+.finding{border:1px solid var(--line); background:rgba(255,252,242,.6); margin-bottom:12px; padding:14px 18px;
+  opacity:0; transform:translateY(10px); animation:rise .5s forwards}
+.finding h3{margin:0; font-family:var(--mincho); font-size:1.02rem}
+.finding.crit h3::before{content:'重'; color:#fff; background:var(--shu)}
+.finding.warn h3::before{content:'注'; color:#fff; background:var(--warn)}
+.finding h3::before{display:inline-grid; place-items:center; width:1.5em; height:1.5em; font-size:.7em; margin-right:.6em; vertical-align:.15em; border-radius:3px}
+.finding p{margin:6px 0; font-size:.86rem}
+
+/* ── 文書 (追補・カバレッジ) ── */
+.doc{border:1px solid var(--line); background:rgba(255,252,242,.72); padding:26px 32px; box-shadow:3px 3px 0 rgba(90,70,40,.12)}
+.doc h1,.doc h2,.doc h3{font-family:var(--mincho); letter-spacing:.08em}
+.doc h2{border-bottom:1px solid var(--line); padding-bottom:4px; font-size:1.15rem}
+.doc table{border-collapse:collapse; width:100%; display:block; overflow-x:auto; font-size:.8rem}
+.doc th,.doc td{border:1px solid var(--line); padding:4px 9px; text-align:left}
+.doc th{background:var(--paper-deep); font-family:var(--goth)}
+.doc code{background:var(--paper-deep); padding:1px 5px; font-size:.85em; font-family:var(--mono)}
+.doc blockquote{border-left:3px solid var(--shu); margin-left:0; padding-left:14px; color:var(--ink-soft)}
+.mermaid{overflow-x:auto; background:rgba(255,252,242,.7); border:1px solid var(--line); padding:10px}
+.empty{color:var(--ink-soft); font-size:.85rem; padding:20px; text-align:center; border:1px dashed var(--line)}
+footer{margin-top:70px; border-top:1px solid var(--line); padding-top:14px; font-family:var(--mono); font-size:.7rem; color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="kicker">UNYOU-KOUKOGAKU FIELD REPORT</div>
+  <h1>発掘調査報告書</h1>
+  <div class="site-meta">
+    <span>遺跡: legacy01 (売上バッチ棟)</span><span>時代: 2017–現代</span>
+    <span>調査主体: 運用考古学エージェント (Gemini)</span><span id="dateMeta"></span>
+  </div>
+  <div class="stamp" id="stamp">発掘済<small id="stampDate"></small></div>
+</header>
+
+<div class="dig-bar">
+  <button id="digBtn" onclick="startDig()">発掘調査を開始する</button>
+  <span class="dig-note">所要 3〜5 分。エージェントが自律的に掘り進めます / <a class="dl" href="/report">報告書 (Markdown)</a></span>
+</div>
+
+<h2 class="sec"><span>発掘日誌</span><span class="no">FIELD NOTES</span></h2>
+<div id="log">(未開始 — 「発掘調査を開始する」で調査が始まります)</div>
+
+<div id="results" style="display:none">
+  <h2 class="sec"><span>発掘サマリー</span><span class="no">SUMMARY</span></h2>
+  <div class="tiles" id="tiles"></div>
+
+  <h2 class="sec"><span>地層図</span><span class="no">STRATIGRAPHY — 遺物はいつ埋まったか</span></h2>
+  <div class="strata-wrap"><svg id="strata" width="100%" height="10"></svg></div>
+  <div class="strata-cap">層 = 遺物が置かれた年代 (ファイルの mtime)。深い層ほど古い。色は現在の状態: <b style="color:var(--ok)">●稼働</b> <b style="color:var(--warn)">●要注意</b> <b style="color:var(--shu)">●要対応</b> <b style="color:var(--mute)">●記録なし</b></div>
+
+  <h2 class="sec"><span>遺物目録</span><span class="no">CATALOG OF ARTIFACTS</span></h2>
+  <div class="cards" id="jobCards"></div>
+
+  <h2 class="sec"><span>クラウド層の遺物</span><span class="no">CLOUD STRATUM — Scheduler / Pub/Sub / BigQuery</span></h2>
+  <div class="cards" id="cloudCards"><div class="empty">クラウド発掘データなし</div></div>
+
+  <h2 class="sec"><span>特記事項</span><span class="no">CRITICAL FINDINGS</span></h2>
+  <div id="findings"></div>
+
+  <h2 class="sec"><span>器物の流れ</span><span class="no">DEPENDENCY MAP</span></h2>
+  <div id="depgraph"><div class="empty">依存関係図なし</div></div>
+
+  <h2 class="sec"><span>考古学者の追補調査書</span><span class="no">ARCHAEOLOGIST'S SUPPLEMENT — by Gemini</span></h2>
+  <div class="doc" id="supplement"><div class="empty">追補なし</div></div>
+
+  <h2 class="sec"><span>発掘カバレッジ</span><span class="no">COVERAGE — 掘った場所すべて (0 件も記録)</span></h2>
+  <div class="doc" id="coverage"></div>
+</div>
+
+<footer>本報告書の全ての記述には根拠 (ファイル:行 / ログ行) が付されている。根拠のない推測は「追補調査書」内で推定と明記される。秘密情報は発掘時にマスクされる。</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+$('dateMeta').textContent = '調査日: ' + new Date().toLocaleDateString('ja-JP');
+let timer = null;
+
+function statusClass(s){
+  if(!s) return '';
+  if(s.includes('✅')) return 'ok';
+  if(s.includes('⚠️')||s.includes('💤')||s.includes('🕳️')) return 'warn';
+  if(s.includes('🧟')||s.includes('❌')) return 'crit';
+  return '';
+}
+
+async function startDig(){
+  $('digBtn').disabled = true;
+  await fetch('/dig', {method:'POST'});
+  $('log').classList.add('digging');
+  timer = setInterval(poll, 1500);
+}
+
+async function poll(){
+  const p = await (await fetch('/progress')).json();
+  $('log').innerHTML = p.log.map(e=>`<span class="t">[${e.kind}]</span> ${esc(e.detail)}`).join('\n') || '(準備中)';
+  $('log').scrollTop = $('log').scrollHeight;
+  if(p.error){ stopPoll(); $('log').innerHTML += '\n<span class="t">[error]</span> ' + esc(p.error.slice(-500)); }
+  else if(p.done){ stopPoll(); await render(); }
+}
+function stopPoll(){ clearInterval(timer); $('log').classList.remove('digging'); $('digBtn').disabled = false; }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+async function render(){
+  const d = await (await fetch('/data')).json();
+  if(!d.findings) return;
+  $('results').style.display = 'block';
+  $('stamp').classList.add('on');
+  $('stampDate').textContent = new Date().toLocaleDateString('ja-JP');
+
+  const jobs = d.findings.jobs || [], fins = d.findings.findings || [];
+  // ── tiles
+  const crit = fins.filter(f=>f.severity==='critical').length;
+  const warn = fins.filter(f=>f.severity==='warn').length;
+  const secrets = fins.filter(f=>f.title.includes('秘密')).length;
+  const cloudRows = parseCloudTables(d.gcp_md);
+  $('tiles').innerHTML = [
+    tile(jobs.length + cloudRows.length, '発掘した遺物', ''),
+    tile(crit, '要対応 (重)', 'crit'),
+    tile(warn, '注意 (注)', 'warn'),
+    tile(secrets, '秘密情報を検出・封印', 'crit'),
+  ].join('');
+
+  drawStrata(jobs);
+  renderJobCards(jobs);
+  renderCloudCards(cloudRows);
+  renderFindings(fins);
+  await renderDoc(d);
+}
+const tile = (v,k,c)=>`<div class="tile ${c}"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+
+// ── 地層図: 年 = 層。深いほど古い。田中さんの遺物だけ (OS 標準は除外)
+const isArtifact = j => /^\/(opt|home|usr\/local)\//.test(j.script) || j.source.includes('cron.d/legacy') || j.source.includes('cron.d/db');
+function drawStrata(jobs){
+  const items = jobs.filter(j=>j.mtime && isArtifact(j)).map(j=>({y:+j.mtime.slice(0,4), name:j.script.split('/').pop()||j.script, st:j.status}));
+  if(!items.length) return;
+  const years = [...new Set(items.map(i=>i.y))].sort((a,b)=>b-a);
+  const rowH = 46, W = 960, labelW = 74;
+  const svg = $('strata'); svg.setAttribute('viewBox', `0 0 ${W} ${years.length*rowH}`); svg.setAttribute('height', years.length*rowH);
+  const col = s => s.includes('✅') ? 'var(--ok)' : (s.includes('🧟')||s.includes('❌')) ? 'var(--shu)' : (s.includes('⚠️')||s.includes('💤')) ? 'var(--warn)' : 'var(--mute)';
+  let out = '';
+  years.forEach((y,i)=>{
+    const depth = i/(Math.max(years.length-1,1));
+    out += `<rect x="0" y="${i*rowH}" width="${W}" height="${rowH}" fill="rgba(120,95,55,${(0.05+depth*0.22).toFixed(2)})"/>`;
+    out += `<line x1="0" y1="${i*rowH}" x2="${W}" y2="${i*rowH}" stroke="rgba(90,70,40,.35)" stroke-dasharray="3 5"/>`;
+    out += `<text x="12" y="${i*rowH+rowH/2+5}" font-family="IBM Plex Mono" font-size="13" fill="#5c5142">${y}年層</text>`;
+    const row = items.filter(it=>it.y===y);
+    row.forEach((it,k)=>{
+      const x = labelW + 30 + k*((W-labelW-70)/Math.max(row.length,1));
+      out += `<g><circle cx="${x}" cy="${i*rowH+rowH/2}" r="7" fill="${col(it.st)}" stroke="#f5eedd" stroke-width="2"/>`
+           + `<text x="${x+12}" y="${i*rowH+rowH/2+4}" font-family="IBM Plex Mono" font-size="11.5" fill="#2c241b">${esc(it.name)}</text>`
+           + `<title>${esc(it.name)} — ${esc(it.st)}</title></g>`;
+    });
+  });
+  svg.innerHTML = out;
+}
+
+function jobCard(j,i){
+  return `
+    <div class="card ${statusClass(j.status)}" style="animation-delay:${i*60}ms">
+      <div class="badge">${esc(j.status)}</div>
+      <h3>${esc(j.script)}</h3>
+      <div class="sched">${esc(j.kind)} · ${esc(j.schedule)}${j.mtime?` · 埋没 ${j.mtime.slice(0,7)}`:''}</div>
+      <p>${esc(j.detail)}</p>
+      <details><summary>出土地点と根拠</summary>
+        <div class="ev">設定: ${esc(j.source)}</div>
+        ${(j.evidence||[]).map(e=>`<div class="ev">${esc(e.src)}${e.line?':'+e.line:''}${e.quote?' 「'+esc(e.quote)+'」':''}</div>`).join('')}
+      </details>
+    </div>`;
+}
+function renderJobCards(jobs){
+  const order = s => s.includes('🧟')||s.includes('❌') ? 0 : s.includes('⚠️') ? 1 : s.includes('✅')||s.includes('ℹ️') ? 2 : 3;
+  const main = jobs.filter(j=>order(j.status)<3).sort((a,b)=>order(a.status)-order(b.status));
+  const noise = jobs.filter(j=>order(j.status)===3);
+  $('jobCards').innerHTML = main.map(jobCard).join('');
+  if(noise.length){
+    $('jobCards').insertAdjacentHTML('afterend',
+      `<details style="margin-top:12px"><summary style="cursor:pointer;font-family:var(--mono);font-size:.78rem;color:var(--ink-soft)">❓ 実行記録のない遺物 (${noise.length} 件 — OS 標準含む。掘った事実として記録)</summary><div class="cards" style="margin-top:10px">${noise.map(jobCard).join('')}</div></details>`);
+  }
+}
+
+// gcp_md の表 (| 状態 | ... |) をカード化する
+function parseCloudTables(md){
+  if(!md) return [];
+  const rows = [];
+  let section = '';
+  for(const line of md.split('\n')){
+    const h = line.match(/^### (.+)/); if(h){ section = h[1]; continue; }
+    if(!line.startsWith('|') || line.includes('---') || line.includes('| 状態 |')) continue;
+    const c = line.split('|').map(s=>s.trim());
+    if(c.length >= 5) rows.push({section, status:c[1], name:c[2].replace(/`/g,''), sched:c[3].replace(/`/g,''), detail:c[c.length-2]});
+  }
+  return rows;
+}
+function renderCloudCards(rows){
+  if(!rows.length) return;
+  $('cloudCards').innerHTML = rows.map((r,i)=>`
+    <div class="card ${statusClass(r.status)}" style="animation-delay:${i*60}ms">
+      <div class="badge">${esc(r.status)} <span class="cloud-tag">☁ ${esc(r.section.split(' ')[0])}</span></div>
+      <h3>${esc(r.name)}</h3>
+      <div class="sched">${esc(r.sched)}</div>
+      <p>${r.detail.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>
+    </div>`).join('');
+}
+
+function renderFindings(fins){
+  $('findings').innerHTML = fins.map((f,i)=>`
+    <div class="finding ${f.severity==='critical'?'crit':'warn'}" style="animation-delay:${i*70}ms">
+      <h3>${esc(f.title)}</h3>
+      <p>${esc(f.claim)}</p>
+      <details><summary>根拠 (${(f.evidence||[]).length} 点)</summary>
+        ${(f.evidence||[]).map(e=>`<div class="ev">${esc(e.src)}${e.line?':'+e.line:''}${e.quote?' 「'+esc(e.quote)+'」':''}</div>`).join('')}
+      </details>
+    </div>`).join('');
+}
+
+async function renderDoc(d){
+  // 依存グラフ: 台帳 md から mermaid ブロックを抽出
+  const m = (d.ledger_md||'').match(/```mermaid\n([\s\S]+?)```/);
+  if(m){
+    $('depgraph').innerHTML = `<div class="mermaid">${esc(m[1])}</div>`;
+    try{
+      const mermaid = window._mermaid || (await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')).default;
+      if(!window._mermaid){ mermaid.initialize({startOnLoad:false, theme:'neutral'}); window._mermaid = mermaid; }
+      await mermaid.run({querySelector:'#depgraph .mermaid'});
+    }catch(e){ console.error('mermaid render failed', e); }
+  }
+  if(d.supplement) $('supplement').innerHTML = marked.parse(d.supplement);
+  const cov = (d.findings.coverage||[]).map(c=>`<tr><td>${esc(c.site)}</td><td>${c.count} 件</td><td>${esc(c.note||'')}</td></tr>`).join('');
+  $('coverage').innerHTML = `<table><thead><tr><th>発掘場所</th><th>検出</th><th>備考</th></tr></thead><tbody>${cov}</tbody></table>`;
+}
+
+// 既に発掘済みなら初期表示
+(async()=>{ try{ const d = await (await fetch('/data')).json(); if(d.findings){ await render(); } }catch(e){} })();
+</script>
+</body>
+</html>

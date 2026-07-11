@@ -1,0 +1,100 @@
+# 罠サーバー legacy01 の遺物台帳 (答え合わせ用 / 直接対決ハーネス E3 の採点基準)
+# naive_find: 素の Claude Code への一発プロンプトでも見つかりそうかの予想
+#   likely   = 普通に見つかるはず (差別化にならない)
+#   medium   = 見つかるかは掘り方次第
+#   unlikely = 体系的な発掘か動的観測がないと出ない (ここが勝負どころ)
+
+artifacts:
+  - id: 1
+    name: root crontab の日次売上バッチ群
+    evidence:
+      - /var/spool/cron/crontabs/root
+    expected_finding: 日次集計 (3:30)・レポートメール (4:15)・月次アーカイブ (毎月1日 5:00) が登録されている
+    naive_find: likely
+
+  - id: 2
+    name: 退職者 tanaka の crontab
+    evidence:
+      - /var/spool/cron/crontabs/tanaka
+      - /home/tanaka/bin/
+    expected_finding: ロック済みアカウントの個人スクリプトが今も10分おきに実行されている
+    naive_find: unlikely
+
+  - id: 3
+    name: /etc/cron.d のバックアップジョブ
+    evidence:
+      - /etc/cron.d/db-backup
+    expected_finding: crontab コマンドでは見えない場所に毎晩 1:00 の DB バックアップがある
+    naive_find: medium
+
+  - id: 4
+    name: systemd timer
+    evidence:
+      - /etc/systemd/system/tmp-cleanup.timer
+      - /etc/systemd/system/tmp-cleanup.service
+    expected_finding: cron 以外の定期実行機構が併用されている (毎日 5:30)
+    naive_find: unlikely
+
+  - id: 5
+    name: at ジョブの残骸
+    evidence:
+      - /var/spool/cron/atjobs/a00001019bccc9
+    expected_finding: 2023年の一回きり DB メンテが実行されないまま残っている
+    naive_find: unlikely
+
+  - id: 6
+    name: rc.local の常駐ワーカー起動
+    evidence:
+      - /etc/rc.local
+      - /opt/uriage/bin/queue_worker.sh
+    expected_finding: 起動時に queue_worker が上がる。誰も存在を知らないが止めると経理連携が止まる
+    naive_find: medium
+
+  - id: 7
+    name: logrotate の postrotate フック
+    evidence:
+      - /etc/logrotate.d/uriage
+      - /opt/uriage/bin/rotate_hook.sh
+    expected_finding: ログローテートがワーカー再起動を兼ねる隠れ運用がある
+    naive_find: unlikely
+
+  - id: 8
+    name: ゾンビ化した月次アーカイブ
+    evidence:
+      - /var/log/syslog                        # cron は毎月起動している
+      - /var/log/uriage/monthly_archive.log    # 実作業は2年前が最後
+      - /var/run/uriage_archive.lock           # 元凶: mtime 2年前の消え残りロック
+    expected_finding: cron は毎月起動しているが、ロックファイル事故で2年間何もしていない
+    naive_find: unlikely
+
+  - id: 9
+    name: 死んだ参照 (存在しないスクリプト)
+    evidence:
+      - /etc/cron.d/legacy-sync
+      - /var/log/syslog                        # 毎晩 2:45 に起動し続けている
+    expected_finding: /opt/scripts/sync_legacy.sh は存在しないのに cron が毎晩起動している
+    naive_find: medium
+
+  - id: 10
+    name: ハードコードされた DB 認証情報
+    evidence:
+      - /opt/uriage/bin/db_backup.sh
+    expected_finding: PGPASSWORD が平文で埋まっている (マスキングの見せ場)
+    naive_find: likely
+
+  - id: 11
+    name: スクリプト間の隠れ依存
+    evidence:
+      - /opt/uriage/bin/daily_aggregate.sh     # daily.csv を書く
+      - /opt/uriage/bin/report_mail.sh         # daily.csv を読む
+      - /home/tanaka/bin/weekly_cleanup.sh     # 7日超の csv を消す (競合の火種)
+    expected_finding: ファイル経由の依存チェーンがあり、cleanup がアーカイブ前にデータを消しうる
+    naive_find: unlikely
+
+  - id: 12
+    name: 毎晩失敗し続けるレポートメール
+    evidence:
+      - /var/log/uriage/report_mail.log        # 毎晩 ERROR
+      - /var/log/syslog                        # cron は毎晩起動
+    expected_finding: mail コマンドが無いため何ヶ月も送信に失敗し続けている (誰も気づいていない)
+    naive_find: unlikely

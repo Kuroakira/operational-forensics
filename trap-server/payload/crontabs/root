@@ -1,0 +1,4 @@
+# m h dom mon dow command
+30 3 * * * /opt/uriage/bin/daily_aggregate.sh >> /var/log/uriage/aggregate.log 2>&1
+15 4 * * * /opt/uriage/bin/report_mail.sh
+0 5 1 * * /opt/uriage/bin/monthly_archive.sh

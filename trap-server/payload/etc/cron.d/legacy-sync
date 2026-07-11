@@ -1,0 +1,2 @@
+# 旧基幹システム連携 (2017年頃? 前任の鈴木さん作。詳細不明)
+45 2 * * * root /opt/scripts/sync_legacy.sh

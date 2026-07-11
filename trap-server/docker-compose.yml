@@ -1,0 +1,9 @@
+services:
+  legacy01:
+    build: .
+    container_name: legacy01
+    hostname: legacy01
+    volumes:
+      - ../spike:/spike:ro
+      - ../excavator:/excavator:ro
+      - ./out:/out

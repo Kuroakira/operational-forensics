@@ -1,0 +1,9 @@
+/var/log/uriage/*.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    postrotate
+        /opt/uriage/bin/rotate_hook.sh
+    endscript
+}
